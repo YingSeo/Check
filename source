@@ -1,0 +1,1367 @@
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti for Winner Celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-page: #0c0d10;
+      --card-bg: #16181d;
+      --inner-bg: #111317;
+      --item-bg: #1c1f26;
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --accent-glow: rgba(180, 245, 140, 0.25);
+      --border-grad: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%);
+      --badge-bg: rgba(245, 158, 11, 0.12);
+      --badge-border: rgba(245, 158, 11, 0.45);
+      --badge-text: #fb923c;
+    }
+
+    /* ================= THEMES ================= */
+    /* 1. Klasik (Giống ảnh mẫu: Nền tối, viền gradient vàng chanh -> xanh lá) */
+    [data-theme="klasik"] {
+      --card-bg: #16181d;
+      --inner-bg: #111317;
+      --item-bg: #1c1f26;
+      --text-primary: #ffffff;
+      --text-secondary: #9ca3af;
+      --accent-glow: rgba(180, 245, 140, 0.22);
+      --border-grad: linear-gradient(135deg, #d4fc79 0%, #a8f08c 50%, #7be495 100%);
+      --badge-bg: rgba(234, 88, 12, 0.12);
+      --badge-border: rgba(234, 88, 12, 0.45);
+      --badge-text: #f97316;
+    }
+
+    /* 2. Arena (Đỏ cam rực lửa eSports) */
+    [data-theme="arena"] {
+      --card-bg: #1a1113;
+      --inner-bg: #130b0d;
+      --item-bg: #241619;
+      --text-primary: #ffffff;
+      --text-secondary: #fca5a5;
+      --accent-glow: rgba(239, 68, 68, 0.32);
+      --border-grad: linear-gradient(135deg, #ff416c 0%, #ff4b2b 50%, #f59e0b 100%);
+      --badge-bg: rgba(239, 68, 68, 0.16);
+      --badge-border: rgba(248, 113, 113, 0.5);
+      --badge-text: #f87171;
+    }
+
+    /* 3. Balai Lelang (Vàng kim hoàng gia sang trọng) */
+    [data-theme="balai"] {
+      --card-bg: #171510;
+      --inner-bg: #100f0b;
+      --item-bg: #211e16;
+      --text-primary: #fef9c3;
+      --text-secondary: #d6c58b;
+      --accent-glow: rgba(234, 179, 8, 0.28);
+      --border-grad: linear-gradient(135deg, #fde047 0%, #eab308 50%, #b45309 100%);
+      --badge-bg: rgba(234, 179, 8, 0.15);
+      --badge-border: rgba(250, 204, 21, 0.5);
+      --badge-text: #facc15;
+    }
+
+    /* 4. Kaca (Glassmorphism trong suốt mờ ảo) */
+    [data-theme="kaca"] {
+      --card-bg: rgba(22, 26, 35, 0.62);
+      --inner-bg: rgba(15, 18, 25, 0.55);
+      --item-bg: rgba(255, 255, 255, 0.08);
+      --text-primary: #ffffff;
+      --text-secondary: #cbd5e1;
+      --accent-glow: rgba(56, 189, 248, 0.28);
+      --border-grad: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(56,189,248,0.5) 50%, rgba(255,255,255,0.25) 100%);
+      --badge-bg: rgba(56, 189, 248, 0.16);
+      --badge-border: rgba(125, 211, 252, 0.45);
+      --badge-text: #38bdf8;
+    }
+
+    /* 5. Kawaii (Hồng pastel dễ thương) */
+    [data-theme="kawaii"] {
+      --card-bg: #251622;
+      --inner-bg: #1b0f19;
+      --item-bg: #321d2e;
+      --text-primary: #fff1f2;
+      --text-secondary: #fbcfe8;
+      --accent-glow: rgba(244, 114, 182, 0.32);
+      --border-grad: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #f472b6 100%);
+      --badge-bg: rgba(244, 114, 182, 0.18);
+      --badge-border: rgba(249, 168, 212, 0.55);
+      --badge-text: #f472b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: #f3f4f6;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      transition: background-color 0.3s ease;
+    }
+
+    /* OBS Transparent Mode */
+    body.obs-transparent {
+      background-color: transparent !important;
+      background-image: none !important;
+    }
+    body.obs-transparent #control-panel,
+    body.obs-transparent #preview-pill,
+    body.obs-transparent #theme-switcher-bar,
+    body.obs-transparent #obs-exit-hint {
+      display: none !important;
+    }
+    body.obs-transparent #main-layout {
+      padding: 16px !important;
+      justify-content: flex-start !important;
+      align-items: flex-start !important;
+      max-width: 100% !important;
+    }
+    body.obs-transparent #overlay-column {
+      width: auto !important;
+    }
+
+    /* Outer Gradient Border Frame (Matches Reference Image) */
+    .auction-frame-wrapper {
+      position: relative;
+      border-radius: 22px;
+      padding: 3.5px;
+      background: var(--border-grad);
+      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.75), 0 0 32px var(--accent-glow);
+      transition: all 0.35s ease;
+    }
+
+    .auction-frame-inner {
+      background: var(--card-bg);
+      border-radius: 19px;
+      padding: 18px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: background 0.35s ease;
+    }
+
+    .header-box {
+      background: var(--inner-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .vouch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: var(--badge-bg);
+      border: 1px solid var(--badge-border);
+      color: var(--badge-text);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .timer-display {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--text-primary);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Urgent countdown (< 10s) */
+    @keyframes urgentPulse {
+      0%, 100% {
+        color: #ef4444;
+        transform: scale(1);
+        text-shadow: 0 0 22px rgba(239, 68, 68, 0.75);
+      }
+      50% {
+        color: #fca5a5;
+        transform: scale(1.04);
+        text-shadow: 0 0 32px rgba(239, 68, 68, 0.95);
+      }
+    }
+    .timer-urgent {
+      animation: urgentPulse 0.65s infinite ease-in-out;
+    }
+
+    /* Extra Time Pop Animation */
+    @keyframes extraTimePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); color: #4ade80; }
+      100% { transform: scale(1); }
+    }
+    .extra-time-flash {
+      animation: extraTimePop 0.6s ease-out;
+    }
+
+    /* Leaderboard Card */
+    .bidder-card {
+      background: var(--item-bg);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, border-color 0.3s ease;
+      position: relative;
+    }
+
+    .bidder-card.rank-1 {
+      border-color: rgba(245, 158, 11, 0.35);
+      box-shadow: 0 4px 20px -4px rgba(245, 158, 11, 0.15);
+    }
+
+    @keyframes bidHighlight {
+      0% {
+        box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+        border-color: #4ade80;
+        transform: scale(1.02);
+      }
+      100% {
+        box-shadow: 0 0 0 12px rgba(74, 222, 128, 0);
+        border-color: rgba(255, 255, 255, 0.08);
+        transform: scale(1);
+      }
+    }
+    .bid-flash {
+      animation: bidHighlight 0.8s ease-out;
+    }
+
+    /* Rank Badges */
+    .rank-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .rank-badge-1 {
+      background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+      box-shadow: 0 2px 10px rgba(234, 179, 8, 0.4);
+    }
+    .rank-badge-2 {
+      background: linear-gradient(135deg, #94a3b8 0%, #64748b 100%);
+      color: #ffffff;
+    }
+    .rank-badge-3 {
+      background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+      color: #ffffff;
+    }
+    .rank-badge-other {
+      background: rgba(255, 255, 255, 0.08);
+      color: #9ca3af;
+    }
+
+    /* Default Avatar Circle matching reference image */
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Custom Coin Icon */
+    .coin-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #fde047 0%, #eab308 100%);
+      border: 1.5px solid #ca8a04;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(234, 179, 8, 0.4);
+    }
+
+    /* Toast Notification inside Overlay */
+    @keyframes slideDownFade {
+      0% { opacity: 0; transform: translateY(-14px) scale(0.95); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      85% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    }
+    .live-toast {
+      animation: slideDownFade 3.2s forwards cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Theme Pill Buttons */
+    .theme-pill {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      background: #16181d;
+      color: #9ca3af;
+      border: 1px solid #272a33;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .theme-pill:hover {
+      color: #ffffff;
+      border-color: #4b5563;
+    }
+    .theme-pill.active {
+      color: #f97316;
+      border-color: #f97316;
+      background: rgba(249, 115, 22, 0.1);
+      font-weight: 600;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #111317;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e323d;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4b5563;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Main Responsive Container -->
+  <div id="main-layout" class="max-w-7xl mx-auto px-4 py-6 flex flex-col lg:flex-row gap-8 items-start justify-center">
+
+    <!-- ==================== LEFT COLUMN: LIVE OVERLAY WIDGET ==================== -->
+    <div id="overlay-column" class="w-full lg:w-[430px] flex-shrink-0 flex flex-col items-center">
+
+      <!-- Top Status Pill (Hidden in OBS Mode) -->
+      <div id="preview-pill" class="w-full flex items-center justify-between mb-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#181a20] border border-white/10 text-xs font-medium text-gray-300 shadow">
+          <span id="live-indicator-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="preview-status-text">Xem trước trực tiếp • Dữ liệu mẫu</span>
+        </div>
+
+        <button onclick="toggleOBSMode(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition cursor-pointer" title="Ẩn bảng điều khiển và bật nền trong suốt cho OBS">
+          <i data-lucide="monitor-play" class="w-3.5 h-3.5"></i>
+          <span>Chế độ OBS</span>
+        </button>
+      </div>
+
+      <!-- THE ACTUAL STREAM OVERLAY WIDGET -->
+      <div id="auction-widget" data-theme="klasik" class="auction-frame-wrapper w-full max-w-[410px]">
+        <div class="auction-frame-inner">
+
+          <!-- Live Gift Toast Popup Container (Floats inside widget when someone bids) -->
+          <div id="toast-container" class="pointer-events-none absolute top-4 left-4 right-4 z-30 flex flex-col items-center gap-1.5"></div>
+
+          <!-- Tie-Breaker / Winner Banner Overlay -->
+          <div id="status-banner" class="hidden mb-3 px-3.5 py-2 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border transition-all"></div>
+
+          <!-- Header Box -->
+          <div class="header-box mb-4">
+            <!-- Vouch Badge -->
+            <div class="mb-3">
+              <span class="vouch-badge">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span id="display-badge">Vouch: 128</span>
+              </span>
+            </div>
+
+            <!-- Auction Title -->
+            <h1 id="display-title" class="text-xl sm:text-2xl font-extrabold tracking-tight mb-2" style="color: var(--text-primary);">
+              Retro Jersey Auction
+            </h1>
+
+            <!-- Big Countdown Timer -->
+            <div id="display-timer" class="timer-display text-5xl sm:text-[56px] font-extrabold my-1 select-none">
+              01:45
+            </div>
+
+            <!-- Extra Time Subtitle -->
+            <div id="display-extra-time" class="text-xs sm:text-[13px] font-medium mt-2 transition-all" style="color: var(--text-secondary);">
+              (+ Extra time: 20s)
+            </div>
+          </div>
+
+          <!-- Leaderboard List -->
+          <div id="leaderboard-list" class="flex flex-col gap-3">
+            <!-- Rendered dynamically by JS -->
+          </div>
+
+          <!-- Winner Celebration Overlay Modal inside Widget -->
+          <div id="winner-overlay" class="hidden mt-4 p-4 rounded-2xl bg-gradient-to-br from-amber-500/20 via-yellow-500/10 to-emerald-500/20 border border-amber-400/50 text-center relative overflow-hidden">
+            <div class="text-xs font-bold uppercase tracking-widest text-amber-300 mb-1">🎉 Người Chiến Thắng 🎉</div>
+            <div id="winner-name" class="text-xl font-black text-white">Aria</div>
+            <div class="inline-flex items-center gap-1.5 mt-1 px-3 py-1 rounded-full bg-black/40 text-amber-300 font-bold text-sm">
+              <span class="coin-icon">
+                <svg class="w-2.5 h-2.5 text-amber-900" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zm0 7.5L4 6v11l8 4 8-4V6l-8 3.5z"/></svg>
+              </span>
+              <span id="winner-coins">12.450</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Theme Switcher Bar (Matches bottom bar of reference image) -->
+      <div id="theme-switcher-bar" class="w-full max-w-[430px] mt-4 flex items-center justify-between gap-1.5 bg-[#121317] p-1.5 rounded-2xl border border-white/10">
+        <button onclick="cycleTheme(-1)" class="w-8 h-8 rounded-xl bg-[#1a1c23] hover:bg-[#252832] flex items-center justify-center text-gray-400 hover:text-white transition cursor-pointer flex-shrink-0" title="Giao diện trước">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <button class="theme-pill active" data-theme-btn="klasik" onclick="setTheme('klasik')">Klasik</button>
+          <button class="theme-pill" data-theme-btn="arena" onclick="setTheme('arena')">Arena</button>
+          <button class="theme-pill" data-theme-btn="balai" onclick="setTheme('balai')">Balai Lelang</button>
+          <button class="theme-pill" data-theme-btn="kaca" onclick="setTheme('kaca')">Kaca</button>
+          <button class="theme-pill" data-theme-btn="kawaii" onclick="setTheme('kawaii')">Kawaii</button>
+        </div>
+
+        <button onclick="cycleTheme(1)" class="w-8 h-8 rounded-xl bg-[#1a1c23] hover:bg-[#252832] flex items-center justify-center text-gray-400 hover:text-white transition cursor-pointer flex-shrink-0" title="Giao diện tiếp theo">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <p id="obs-exit-hint" class="text-[11px] text-gray-500 mt-2 text-center">
+        Mẹo: Nhấn <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-gray-300">ESC</kbd> hoặc click đúp vào khung để thoát Chế độ OBS
+      </p>
+    </div>
+
+    <!-- ==================== RIGHT COLUMN: STREAMER CONTROL PANEL ==================== -->
+    <div id="control-panel" class="w-full flex-1 bg-[#14161b] border border-white/10 rounded-2xl p-5 sm:p-6 shadow-2xl">
+
+      <!-- Top Header & Timer Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Live Studio</span>
+            <h2 class="text-lg sm:text-xl font-bold text-white">Bảng Điều Khiển Đấu Giá</h2>
+          </div>
+          <p class="text-xs text-gray-400 mt-1">Quản lý thời gian thực, bù giờ chống snipping, tự động thêm giờ khi hòa & kết nối TikFinity.</p>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-start-pause" onclick="toggleTimer()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>Bắt đầu</span>
+          </button>
+
+          <button onclick="resetAuction()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-gray-200 font-semibold text-sm transition cursor-pointer" title="Đặt lại đồng hồ">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Reset giờ</span>
+          </button>
+
+          <button onclick="toggleSound()" id="btn-sound" class="p-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-emerald-400 transition cursor-pointer" title="Bật/Tắt âm thanh thông báo">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Control Panel Tabs -->
+      <div class="flex gap-2 mt-4 mb-5 border-b border-white/10 pb-3 overflow-x-auto">
+        <button onclick="switchTab('simulator')" id="tab-btn-simulator" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="gift" class="w-4 h-4 text-amber-400"></i>
+          <span>Giả Lập Tặng Quà</span>
+        </button>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/5 transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i>
+          <span>Cài Đặt & Extra Time</span>
+        </button>
+        <button onclick="switchTab('connect')" id="tab-btn-connect" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/5 transition cursor-pointer flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="radio" class="w-4 h-4 text-sky-400"></i>
+          <span>Kết Nối Live (WebSocket)</span>
+          <span id="ws-badge-dot" class="w-2 h-2 rounded-full bg-gray-500"></span>
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: LIVE GIFT SIMULATOR ==================== -->
+      <div id="tab-simulator" class="space-y-5">
+
+        <!-- Quick Scenario & Tie Test -->
+        <div class="p-4 rounded-xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-rose-500/10 border border-amber-500/25 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">
+              <i data-lucide="swords" class="w-4 h-4"></i>
+              <span>Kiểm Tra Tính Năng Hòa & Bù Giờ</span>
+            </h3>
+            <p class="text-xs text-gray-300 mt-0.5">Tự động đưa Top 1 & Top 2 bằng xu nhau và đếm ngược từ 5s để xem hệ thống tự động thêm giờ khi hòa.</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="triggerTieScenario()" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs shadow transition cursor-pointer whitespace-nowrap">
+              ⚡ Test Kịch Bản Hòa (Tie)
+            </button>
+            <button onclick="clearLeaderboard()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 font-semibold text-xs transition cursor-pointer whitespace-nowrap">
+              Xóa BXH
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Gift Sender -->
+        <div class="bg-[#1a1d24] p-4 rounded-xl border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold uppercase tracking-wider text-gray-400">Gửi Quà Tùy Chỉnh (Test Thời Gian Thực)</label>
+            <span class="text-[11px] text-emerald-400">Tự động cộng dồn xu theo tên</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-5">
+              <input type="text" id="sim-username" value="Aria" placeholder="Tên người tặng (VD: Minh Anh)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111317] border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <input type="number" id="sim-coins" value="500" min="1" placeholder="Số xu" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111317] border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div class="sm:col-span-3">
+              <button onclick="sendCustomGift()" class="w-full h-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm transition cursor-pointer">
+                + Tặng Xu
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick User Selectors -->
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            <span class="text-xs text-gray-400 mr-1">Chọn nhanh user:</span>
+            <button onclick="selectSimUser('Aria')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-200 border border-white/10 cursor-pointer">Aria</button>
+            <button onclick="selectSimUser('Mika')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-200 border border-white/10 cursor-pointer">Mika</button>
+            <button onclick="selectSimUser('Devan')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-200 border border-white/10 cursor-pointer">Devan</button>
+            <button onclick="selectSimUser('Khánh Vy')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-200 border border-white/10 cursor-pointer">Khánh Vy</button>
+            <button onclick="selectSimUser('Hoàng Nam')" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-gray-200 border border-white/10 cursor-pointer">Hoàng Nam</button>
+          </div>
+        </div>
+
+        <!-- Quick TikTok Gift Buttons -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2.5">Tặng Quà Nhanh Cho User Đang Chọn</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button onclick="sendQuickGift('Hoa Hồng', 1)" class="p-3 rounded-xl bg-[#1a1d24] hover:bg-[#232730] border border-white/10 flex flex-col items-center gap-1 transition cursor-pointer group">
+              <span class="text-2xl group-hover:scale-110 transition">🌹</span>
+              <span class="text-xs font-semibold text-white">Hoa Hồng</span>
+              <span class="text-[11px] font-bold text-amber-400">+1 Xu</span>
+            </button>
+
+            <button onclick="sendQuickGift('Bắn Tim', 100)" class="p-3 rounded-xl bg-[#1a1d24] hover:bg-[#232730] border border-white/10 flex flex-col items-center gap-1 transition cursor-pointer group">
+              <span class="text-2xl group-hover:scale-110 transition">🫶</span>
+              <span class="text-xs font-semibold text-white">Bắn Tim</span>
+              <span class="text-[11px] font-bold text-amber-400">+100 Xu</span>
+            </button>
+
+            <button onclick="sendQuickGift('Corgi', 1000)" class="p-3 rounded-xl bg-[#1a1d24] hover:bg-[#232730] border border-white/10 flex flex-col items-center gap-1 transition cursor-pointer group">
+              <span class="text-2xl group-hover:scale-110 transition">🐕</span>
+              <span class="text-xs font-semibold text-white">Corgi</span>
+              <span class="text-[11px] font-bold text-amber-400">+1.000 Xu</span>
+            </button>
+
+            <button onclick="sendQuickGift('Sư Tử', 5000)" class="p-3 rounded-xl bg-[#1a1d24] hover:bg-[#232730] border border-white/10 flex flex-col items-center gap-1 transition cursor-pointer group">
+              <span class="text-2xl group-hover:scale-110 transition">🦁</span>
+              <span class="text-xs font-semibold text-white">Sư Tử</span>
+              <span class="text-[11px] font-bold text-amber-400">+5.000 Xu</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Gift Activity Log -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-gray-400">Lịch Sử Quà Tặng Thời Gian Thực</label>
+            <span id="total-pool-coins" class="text-xs font-semibold text-amber-400">Tổng xu phiên: 29.570</span>
+          </div>
+          <div id="activity-log" class="h-32 overflow-y-auto bg-[#111317] rounded-xl border border-white/10 p-3 space-y-1.5 text-xs font-mono">
+            <div class="text-gray-500">Hệ thống sẵn sàng nhận quà tặng...</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== TAB 2: AUCTION & EXTRA TIME SETTINGS ==================== -->
+      <div id="tab-settings" class="hidden space-y-4">
+
+        <!-- Title & Badge Settings -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tiêu đề phiên đấu giá</label>
+            <input type="text" id="cfg-title" value="Retro Jersey Auction" oninput="syncSettingsToUI()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111317] border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nhãn Badge phía trên</label>
+            <input type="text" id="cfg-badge" value="Vouch: 128" oninput="syncSettingsToUI()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#111317] border border-white/10 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Main Duration Settings -->
+        <div class="p-4 rounded-xl bg-[#1a1d24] border border-white/5 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400">1. Thời Gian Đếm Ngược Chính</h4>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Phút</label>
+              <input type="number" id="cfg-minutes" value="1" min="0" max="60" onchange="applyNewDuration()" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Giây</label>
+              <input type="number" id="cfg-seconds" value="45" min="0" max="59" onchange="applyNewDuration()" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Số Top hiển thị</label>
+              <select id="cfg-top-count" onchange="renderLeaderboard()" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white">
+                <option value="3" selected>Top 3 (Chuẩn)</option>
+                <option value="5">Top 5</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Time (Anti-Snipe) Settings -->
+        <div class="p-4 rounded-xl bg-[#1a1d24] border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400">2. Tùy Chỉnh Extra Time (Bù Giờ Chống Snipping)</h4>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="cfg-extra-enabled" checked onchange="syncSettingsToUI()" class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-xs text-gray-300 font-medium">Bật Extra Time</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Thời gian cộng thêm (giây)</label>
+              <input type="number" id="cfg-extra-seconds" value="20" min="5" max="120" oninput="syncSettingsToUI()" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Kích hoạt khi đồng hồ còn dưới (giây)</label>
+              <input type="number" id="cfg-extra-threshold" value="15" min="3" max="60" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Chế độ cộng giờ</label>
+              <select id="cfg-extra-mode" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white">
+                <option value="add" selected>Cộng thêm (+Xs)</option>
+                <option value="reset">Đặt lại về mức Xs</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[11px] text-gray-400">Ví dụ: Khi đồng hồ còn dưới 15s mà có người tặng quà mới, đồng hồ tự động cộng thêm 20s để tránh cướp top phút chót.</p>
+        </div>
+
+        <!-- Tie-Breaker Overtime Settings -->
+        <div class="p-4 rounded-xl bg-[#1a1d24] border border-white/5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-rose-400">3. Xử Lý Khi Hòa (Tie-Breaker Overtime)</h4>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="cfg-tie-enabled" checked class="w-4 h-4 accent-emerald-500 rounded" />
+              <span class="text-xs text-gray-300 font-medium">Tự động thêm giờ khi hòa</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs text-gray-400 mb-1">Thời gian hiệp phụ khi Top 1 = Top 2 (giây)</label>
+              <input type="number" id="cfg-tie-seconds" value="30" min="10" max="180" class="w-full px-3 py-2 rounded-xl bg-[#111317] border border-white/10 text-sm text-white" />
+            </div>
+            <p class="text-[11px] text-gray-400 pt-2 sm:pt-4">
+              Khi về <code class="text-white">00:00</code>, nếu Top 1 và Top 2 bằng xu nhau, hệ thống tự động gia hạn thêm hiệp phụ cho đến khi tìm ra người thắng duy nhất.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ==================== TAB 3: REALTIME WEBSOCKET CONNECTOR ==================== -->
+      <div id="tab-connect" class="hidden space-y-4">
+
+        <div class="p-4 rounded-xl bg-[#1a1d24] border border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i data-lucide="plug-zap" class="w-4 h-4 text-sky-400"></i>
+              <span>Kết Nối Quà Tặng Thời Gian Thực (TikFinity / IndoFinity)</span>
+            </h3>
+            <span id="ws-status-label" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-700/60 text-gray-300">Chưa kết nối</span>
+          </div>
+
+          <p class="text-xs text-gray-400 leading-relaxed">
+            Để nhận quà tặng thật từ phiên Live TikTok / YouTube của bạn, hãy mở phần mềm <strong>TikFinity</strong> hoặc <strong>IndoFinity</strong> trên máy tính, bật WebSocket Server và nhấn Kết nối bên dưới:
+          </p>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="ws-url" value="ws://localhost:21213/" placeholder="ws://localhost:21213/" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#111317] border border-white/10 text-sm font-mono text-sky-300 focus:outline-none focus:border-sky-500" />
+            <button id="btn-ws-connect" onclick="toggleWebSocket()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-gray-950 font-bold text-sm transition cursor-pointer whitespace-nowrap">
+              Kết Nối Ngay
+            </button>
+          </div>
+        </div>
+
+        <!-- OBS Studio Setup Guide -->
+        <div class="p-4 rounded-xl bg-[#111317] border border-white/10 space-y-2.5 text-xs text-gray-300">
+          <h4 class="font-bold text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>Hướng Dẫn Gắn Lên OBS Studio / TikTok Live Studio</span>
+          </h4>
+          <ol class="list-decimal list-inside space-y-1.5 text-gray-400">
+            <li>Lưu tệp này về máy (ví dụ: <code class="text-gray-200">auction-overlay.html</code>).</li>
+            <li>Mở <strong>OBS Studio</strong> hoặc <strong>TikTok Live Studio</strong> → Thêm nguồn <strong>Browser (Trình duyệt)</strong> → Chọn <em>Local File</em> trỏ tới tệp vừa lưu (hoặc dán URL).</li>
+            <li>Đặt kích thước nguồn Browser là <code class="text-gray-200">Width: 450</code>, <code class="text-gray-200">Height: 650</code>.</li>
+            <li>Nhấn nút <strong>"Chế độ OBS"</strong> ở góc trên bên trái khung đấu giá để ẩn toàn bộ bảng điều khiển và biến nền thành trong suốt 100%.</li>
+          </ol>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE MANAGEMENT ====================
+    const THEMES = ['klasik', 'arena', 'balai', 'kaca', 'kawaii'];
+    let currentThemeIndex = 0;
+
+    // Initial sample bidders matching the reference image exactly
+    let bidders = [
+      { id: 'aria', name: 'Aria', coins: 12450, avatar: null, lastUpdated: 0 },
+      { id: 'mika', name: 'Mika', coins: 9820, avatar: null, lastUpdated: 0 },
+      { id: 'devan', name: 'Devan', coins: 7300, avatar: null, lastUpdated: 0 }
+    ];
+
+    let totalSecondsRemaining = 105; // 01:45 default
+    let initialDurationSeconds = 105;
+    let timerInterval = null;
+    let isRunning = false;
+    let soundEnabled = true;
+    let isTieOvertime = false;
+    let wsConnection = null;
+    let lastFlashedBidderId = null;
+
+    // ==================== AUDIO SYNTHESIZER (WEB AUDIO API) ====================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'bid') {
+          // Pleasant coin chime
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'extratime') {
+          // Rising alert for extra time / tie-breaker
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.1);
+          osc.frequency.setValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'tick') {
+          // Countdown tick (< 5s)
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === 'win') {
+          // Victory fanfare chord
+          const freqs = [523.25, 659.25, 783.99, 1046.5];
+          freqs.forEach((f, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(f, now + idx * 0.08);
+            g.gain.setValueAtTime(0.15, now + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.7);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.08);
+            o.stop(now + idx * 0.08 + 0.7);
+          });
+        }
+      } catch (e) {
+        console.warn('Audio playback skipped:', e);
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound');
+      btn.innerHTML = soundEnabled
+        ? '<i data-lucide="volume-2" class="w-4 h-4"></i>'
+        : '<i data-lucide="volume-x" class="w-4 h-4 text-gray-500"></i>';
+      lucide.createIcons();
+    }
+
+    // ==================== FORMATTING HELPERS ====================
+    // Formats numbers with dots like "12.450" matching the reference screenshot
+    function formatCoins(num) {
+      return Math.floor(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function formatTime(seconds) {
+      const m = Math.floor(Math.max(0, seconds) / 60);
+      const s = Math.max(0, seconds) % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // ==================== THEME & UI CONTROLS ====================
+    function setTheme(themeName) {
+      currentThemeIndex = THEMES.indexOf(themeName);
+      if (currentThemeIndex === -1) currentThemeIndex = 0;
+      const widget = document.getElementById('auction-widget');
+      widget.setAttribute('data-theme', themeName);
+
+      document.querySelectorAll('.theme-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.themeBtn === themeName);
+      });
+    }
+
+    function cycleTheme(direction) {
+      currentThemeIndex = (currentThemeIndex + direction + THEMES.length) % THEMES.length;
+      setTheme(THEMES[currentThemeIndex]);
+    }
+
+    function toggleOBSMode(enable) {
+      if (enable) {
+        document.body.classList.add('obs-transparent');
+      } else {
+        document.body.classList.remove('obs-transparent');
+      }
+    }
+
+    // Exit OBS Mode with ESC or Double Click on Widget
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('obs-transparent')) {
+        toggleOBSMode(false);
+      }
+    });
+    document.getElementById('auction-widget').addEventListener('dblclick', () => {
+      if (document.body.classList.contains('obs-transparent')) {
+        toggleOBSMode(false);
+      }
+    });
+
+    function switchTab(tabName) {
+      ['simulator', 'settings', 'connect'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        if (t === tabName) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 text-white transition cursor-pointer flex items-center gap-2 whitespace-nowrap';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-400 hover:text-white hover:bg-white/5 transition cursor-pointer flex items-center gap-2 whitespace-nowrap';
+        }
+      });
+    }
+
+    function syncSettingsToUI() {
+      const title = document.getElementById('cfg-title').value.trim() || 'Retro Jersey Auction';
+      const badge = document.getElementById('cfg-badge').value.trim() || 'Vouch: 128';
+      const extraEnabled = document.getElementById('cfg-extra-enabled').checked;
+      const extraSeconds = parseInt(document.getElementById('cfg-extra-seconds').value, 10) || 20;
+
+      document.getElementById('display-title').textContent = title;
+      document.getElementById('display-badge').textContent = badge;
+
+      const extraEl = document.getElementById('display-extra-time');
+      if (extraEnabled) {
+        extraEl.textContent = `(+ Extra time: ${extraSeconds}s)`;
+        extraEl.classList.remove('opacity-40');
+      } else {
+        extraEl.textContent = `(Extra time: Tắt)`;
+        extraEl.classList.add('opacity-40');
+      }
+    }
+
+    function applyNewDuration() {
+      const mins = Math.max(0, parseInt(document.getElementById('cfg-minutes').value, 10) || 0);
+      const secs = Math.max(0, Math.min(59, parseInt(document.getElementById('cfg-seconds').value, 10) || 0));
+      initialDurationSeconds = mins * 60 + secs;
+      if (initialDurationSeconds === 0) initialDurationSeconds = 10;
+      totalSecondsRemaining = initialDurationSeconds;
+      isTieOvertime = false;
+      hideStatusBanner();
+      hideWinnerOverlay();
+      updateTimerDisplay();
+    }
+
+    // ==================== COUNTDOWN & TIE-BREAKER LOGIC ====================
+    function updateTimerDisplay() {
+      const timerEl = document.getElementById('display-timer');
+      timerEl.textContent = formatTime(totalSecondsRemaining);
+
+      if (totalSecondsRemaining > 0 && totalSecondsRemaining <= 10) {
+        timerEl.classList.add('timer-urgent');
+      } else {
+        timerEl.classList.remove('timer-urgent');
+      }
+    }
+
+    function toggleTimer() {
+      if (isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (totalSecondsRemaining <= 0) {
+        totalSecondsRemaining = initialDurationSeconds;
+      }
+      isRunning = true;
+      hideWinnerOverlay();
+      updateStartPauseButton();
+
+      document.getElementById('preview-status-text').textContent = 'Đang diễn ra • Thời gian thực';
+
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (totalSecondsRemaining > 0) {
+          totalSecondsRemaining--;
+          updateTimerDisplay();
+
+          if (totalSecondsRemaining <= 5 && totalSecondsRemaining > 0) {
+            playTone('tick');
+          }
+        }
+
+        if (totalSecondsRemaining === 0) {
+          handleTimerZero();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isRunning = false;
+      clearInterval(timerInterval);
+      updateStartPauseButton();
+      document.getElementById('preview-status-text').textContent = 'Tạm dừng';
+    }
+
+    function resetAuction() {
+      pauseTimer();
+      isTieOvertime = false;
+      applyNewDuration();
+      document.getElementById('preview-status-text').textContent = 'Đã đặt lại đồng hồ';
+    }
+
+    function updateStartPauseButton() {
+      const btn = document.getElementById('btn-start-pause');
+      if (isRunning) {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer';
+        btn.innerHTML = '<i data-lucide="pause" class="w-4 h-4 fill-current"></i><span>Tạm dừng</span>';
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer';
+        btn.innerHTML = '<i data-lucide="play" class="w-4 h-4 fill-current"></i><span>Bắt đầu</span>';
+      }
+      lucide.createIcons();
+    }
+
+    // Check Tie-Breaker or Declare Winner when clock reaches 00:00
+    function handleTimerZero() {
+      const sorted = getSortedBidders();
+      const tieEnabled = document.getElementById('cfg-tie-enabled').checked;
+
+      // Check if Top 1 and Top 2 exist, have > 0 coins, and are tied
+      if (
+        tieEnabled &&
+        sorted.length >= 2 &&
+        sorted[0].coins > 0 &&
+        sorted[0].coins === sorted[1].coins
+      ) {
+        const tieExtra = parseInt(document.getElementById('cfg-tie-seconds').value, 10) || 30;
+        isTieOvertime = true;
+        totalSecondsRemaining = tieExtra;
+        updateTimerDisplay();
+        playTone('extratime');
+
+        showStatusBanner(
+          `⚔️ HÒA (${formatCoins(sorted[0].coins)} XU)! THÊM +${tieExtra}S HIỆP PHỤ`,
+          'bg-rose-500/20 border-rose-500/50 text-rose-300 animate-pulse'
+        );
+        showOverlayToast(`⚔️ HÒA TOP 1! Tự động cộng +${tieExtra}s hiệp phụ!`, 'tie');
+        logActivity(`⚔️ HÒA giữa ${sorted[0].name} & ${sorted[1].name} (${formatCoins(sorted[0].coins)} xu) -> Thêm +${tieExtra}s`);
+        return;
+      }
+
+      // Otherwise finish auction
+      pauseTimer();
+      isTieOvertime = false;
+      hideStatusBanner();
+      document.getElementById('preview-status-text').textContent = 'Phiên đấu giá đã kết thúc';
+
+      if (sorted.length > 0 && sorted[0].coins > 0) {
+        showWinnerOverlay(sorted[0]);
+        playTone('win');
+        triggerConfetti();
+        logActivity(`🏆 KẾT THÚC! Người thắng: ${sorted[0].name} với ${formatCoins(sorted[0].coins)} xu`);
+      } else {
+        showStatusBanner('⏰ HẾT GIỜ ĐẤU GIÁ', 'bg-gray-700/40 border-gray-500/40 text-gray-300');
+      }
+    }
+
+    // ==================== BIDDING & ANTI-SNIPING EXTRA TIME ====================
+    function processGiftBid(username, coins, giftName = 'Quà tặng', avatarUrl = null) {
+      const cleanName = (username || 'Khách').trim();
+      const amount = Math.max(1, parseInt(coins, 10) || 0);
+      if (!cleanName || amount <= 0) return;
+
+      // Find existing bidder (case-insensitive)
+      const normalizedId = cleanName.toLowerCase();
+      let existing = bidders.find(b => b.id === normalizedId);
+
+      if (existing) {
+        existing.coins += amount;
+        existing.lastUpdated = Date.now();
+        if (avatarUrl) existing.avatar = avatarUrl;
+      } else {
+        bidders.push({
+          id: normalizedId,
+          name: cleanName,
+          coins: amount,
+          avatar: avatarUrl,
+          lastUpdated: Date.now()
+        });
+      }
+
+      lastFlashedBidderId = normalizedId;
+      playTone('bid');
+
+      // Check Anti-Sniping Extra Time
+      const extraEnabled = document.getElementById('cfg-extra-enabled').checked;
+      const extraThreshold = parseInt(document.getElementById('cfg-extra-threshold').value, 10) || 15;
+      const extraSeconds = parseInt(document.getElementById('cfg-extra-seconds').value, 10) || 20;
+      const extraMode = document.getElementById('cfg-extra-mode').value;
+
+      let triggeredExtra = false;
+      if (isRunning && extraEnabled && totalSecondsRemaining > 0 && totalSecondsRemaining <= extraThreshold) {
+        if (extraMode === 'add') {
+          totalSecondsRemaining += extraSeconds;
+        } else {
+          totalSecondsRemaining = Math.max(totalSecondsRemaining, extraSeconds);
+        }
+        triggeredExtra = true;
+        updateTimerDisplay();
+
+        const extraLabel = document.getElementById('display-extra-time');
+        extraLabel.classList.remove('extra-time-flash');
+        void extraLabel.offsetWidth; // trigger reflow
+        extraLabel.classList.add('extra-time-flash');
+      }
+
+      // If tie overtime was active and someone broke the tie, update banner
+      if (isTieOvertime) {
+        const sorted = getSortedBidders();
+        if (sorted.length >= 2 && sorted[0].coins !== sorted[1].coins) {
+          showStatusBanner(
+            `🔥 ${sorted[0].name} ĐANG DẪN TRƯỚC TRONG HIỆP PHỤ!`,
+            'bg-amber-500/20 border-amber-500/50 text-amber-300'
+          );
+        }
+      }
+
+      renderLeaderboard();
+
+      // Toast & Activity Log
+      const toastMsg = triggeredExtra
+        ? `🎁 ${cleanName} +${formatCoins(amount)} xu • ⏱️ +${extraSeconds}s Extra Time!`
+        : `🎁 ${cleanName} tặng ${giftName} (+${formatCoins(amount)} xu)`;
+      showOverlayToast(toastMsg, triggeredExtra ? 'extra' : 'bid');
+
+      logActivity(`[${new Date().toLocaleTimeString('vi-VN')}] ${cleanName} +${formatCoins(amount)} xu (${giftName})${triggeredExtra ? ` -> Bù giờ +${extraSeconds}s` : ''}`);
+    }
+
+    // ==================== RENDER LEADERBOARD ====================
+    function getSortedBidders() {
+      return [...bidders].sort((a, b) => {
+        if (b.coins !== a.coins) return b.coins - a.coins;
+        return a.lastUpdated - b.lastUpdated; // Earlier bidder keeps rank on tie
+      });
+    }
+
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboard-list');
+      const topCount = parseInt(document.getElementById('cfg-top-count').value, 10) || 3;
+      const sorted = getSortedBidders();
+      const visibleBidders = sorted.slice(0, topCount);
+
+      // Update total pool coins
+      const totalCoins = bidders.reduce((sum, b) => sum + b.coins, 0);
+      document.getElementById('total-pool-coins').textContent = `Tổng xu phiên: ${formatCoins(totalCoins)}`;
+
+      if (visibleBidders.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 rounded-2xl bg-white/5 border border-dashed border-white/10 text-gray-400 text-sm">
+            Chưa có lượt đấu giá nào.<br/>
+            <span class="text-xs text-gray-500">Hãy tặng quà trên Live để lên bảng xếp hạng!</span>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = visibleBidders.map((bidder, idx) => {
+        const rank = idx + 1;
+        const rankBadgeClass = rank === 1 ? 'rank-badge-1' : rank === 2 ? 'rank-badge-2' : rank === 3 ? 'rank-badge-3' : 'rank-badge-other';
+        const isFlashed = bidder.id === lastFlashedBidderId;
+
+        const avatarHtml = bidder.avatar
+          ? `<img src="${bidder.avatar}" alt="${bidder.name}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+             <svg class="w-8 h-8 text-gray-400 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`
+          : `<svg class="w-8 h-8 text-gray-400 mt-1" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>`;
+
+        return `
+          <div class="bidder-card ${rank === 1 ? 'rank-1' : ''} ${isFlashed ? 'bid-flash' : ''}">
+            <div class="rank-badge ${rankBadgeClass}">${rank}</div>
+            <div class="avatar-circle">
+              ${avatarHtml}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-base truncate" style="color: var(--text-primary);">${escapeHtml(bidder.name)}</div>
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="coin-icon">
+                  <svg class="w-2.5 h-2.5 text-amber-950" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3L4 9v11h16V9l-8-6zm0 3.2L17 10v7H7v-7l5-3.8z"/>
+                  </svg>
+                </span>
+                <span class="font-extrabold text-[15px] tracking-tight" style="color: var(--text-primary);">${formatCoins(bidder.coins)}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lastFlashedBidderId = null;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ==================== OVERLAY BANNERS, TOASTS & WINNER ====================
+    function showOverlayToast(text, type = 'bid') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgStyle = type === 'extra'
+        ? 'bg-emerald-950/90 border-emerald-400/60 text-emerald-200'
+        : type === 'tie'
+        ? 'bg-rose-950/90 border-rose-400/60 text-rose-200'
+        : 'bg-gray-900/90 border-amber-400/50 text-amber-200';
+
+      toast.className = `live-toast px-3.5 py-1.5 rounded-full border text-xs font-bold shadow-xl backdrop-blur-md ${bgStyle}`;
+      toast.textContent = text;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3200);
+    }
+
+    function showStatusBanner(text, classes) {
+      const banner = document.getElementById('status-banner');
+      banner.textContent = text;
+      banner.className = `mb-3 px-3.5 py-2 rounded-xl text-center text-xs font-extrabold uppercase tracking-wider border transition-all ${classes}`;
+      banner.classList.remove('hidden');
+    }
+
+    function hideStatusBanner() {
+      document.getElementById('status-banner').classList.add('hidden');
+    }
+
+    function showWinnerOverlay(winner) {
+      const box = document.getElementById('winner-overlay');
+      document.getElementById('winner-name').textContent = winner.name;
+      document.getElementById('winner-coins').textContent = formatCoins(winner.coins);
+      box.classList.remove('hidden');
+    }
+
+    function hideWinnerOverlay() {
+      document.getElementById('winner-overlay').classList.add('hidden');
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 80,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      }
+    }
+
+    // ==================== SIMULATOR ACTIONS ====================
+    function selectSimUser(name) {
+      document.getElementById('sim-username').value = name;
+    }
+
+    function sendCustomGift() {
+      const user = document.getElementById('sim-username').value;
+      const coins = document.getElementById('sim-coins').value;
+      processGiftBid(user, coins, 'Quà Tùy Chỉnh');
+    }
+
+    function sendQuickGift(giftName, coins) {
+      const user = document.getElementById('sim-username').value || 'Aria';
+      processGiftBid(user, coins, giftName);
+    }
+
+    function clearLeaderboard() {
+      bidders = [];
+      hideWinnerOverlay();
+      hideStatusBanner();
+      renderLeaderboard();
+      logActivity('🗑️ Đã xóa sạch bảng xếp hạng.');
+    }
+
+    // One-click test for Tie-Breaker Overtime
+    function triggerTieScenario() {
+      bidders = [
+        { id: 'aria', name: 'Aria', coins: 15000, avatar: null, lastUpdated: Date.now() - 1000 },
+        { id: 'mika', name: 'Mika', coins: 15000, avatar: null, lastUpdated: Date.now() },
+        { id: 'devan', name: 'Devan', coins: 9200, avatar: null, lastUpdated: Date.now() }
+      ];
+      hideWinnerOverlay();
+      hideStatusBanner();
+      isTieOvertime = false;
+      totalSecondsRemaining = 5;
+      updateTimerDisplay();
+      renderLeaderboard();
+
+      if (!isRunning) {
+        startTimer();
+      }
+      logActivity('⚡ Kích hoạt Kịch Bản Hòa: Aria & Mika cùng 15.000 xu, đếm ngược 5s...');
+    }
+
+    function logActivity(msg) {
+      const logBox = document.getElementById('activity-log');
+      const line = document.createElement('div');
+      line.className = 'text-gray-300 border-b border-white/5 pb-1';
+      line.textContent = msg;
+      logBox.prepend(line);
+      if (logBox.children.length > 40) {
+        logBox.lastChild.remove();
+      }
+    }
+
+    // ==================== WEBSOCKET LIVE CONNECTOR (TIKFINITY / INDOFINITY) ====================
+    function toggleWebSocket() {
+      if (wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+        wsConnection.close();
+        return;
+      }
+
+      const url = document.getElementById('ws-url').value.trim();
+      const statusLabel = document.getElementById('ws-status-label');
+      const dot = document.getElementById('ws-badge-dot');
+      const btn = document.getElementById('btn-ws-connect');
+
+      if (!url) return;
+
+      statusLabel.textContent = 'Đang kết nối...';
+      statusLabel.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300';
+
+      try {
+        wsConnection = new WebSocket(url);
+
+        wsConnection.onopen = () => {
+          statusLabel.textContent = 'Đã kết nối Live';
+          statusLabel.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-ping';
+          btn.textContent = 'Ngắt Kết Nối';
+          btn.className = 'px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm transition cursor-pointer whitespace-nowrap';
+          logActivity(`🟢 Đã kết nối WebSocket thành công tới ${url}`);
+        };
+
+        wsConnection.onmessage = (event) => {
+          try {
+            const payload = JSON.parse(event.data);
+            // Compatible with TikFinity / IndoFinity / TikTok-Live-Connector JSON formats
+            const eventType = payload.event || payload.type;
+            const data = payload.data || payload;
+
+            if (eventType === 'gift' || data.giftName || data.diamondCount) {
+              // Avoid double-counting streak gifts until streak ends if repeatEnd is provided
+              if (data.giftType === 1 && data.repeatEnd === false) return;
+
+              const senderName = data.nickname || data.uniqueId || data.username || 'Viewer';
+              const repeatCount = parseInt(data.repeatCount, 10) || 1;
+              const unitCoins = parseInt(data.diamondCount || data.coins || data.value, 10) || 1;
+              const totalGiftCoins = unitCoins * repeatCount;
+              const giftTitle = `${data.giftName || 'Gift'} x${repeatCount}`;
+              const avatar = data.profilePictureUrl || data.avatarUrl || null;
+
+              processGiftBid(senderName, totalGiftCoins, giftTitle, avatar);
+            }
+          } catch (err) {
+            console.warn('Unrecognized WS message:', event.data);
+          }
+        };
+
+        wsConnection.onerror = () => {
+          statusLabel.textContent = 'Lỗi kết nối';
+          statusLabel.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300';
+          logActivity('🔴 Không thể kết nối WebSocket. Hãy kiểm tra TikFinity/IndoFinity đã bật chưa.');
+        };
+
+        wsConnection.onclose = () => {
+          statusLabel.textContent = 'Chưa kết nối';
+          statusLabel.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-700/60 text-gray-300';
+          dot.className = 'w-2 h-2 rounded-full bg-gray-500';
+          btn.textContent = 'Kết Nối Ngay';
+          btn.className = 'px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-gray-950 font-bold text-sm transition cursor-pointer whitespace-nowrap';
+        };
+      } catch (e) {
+        statusLabel.textContent = 'URL không hợp lệ';
+      }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      syncSettingsToUI();
+      updateTimerDisplay();
+      renderLeaderboard();
+    });
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Gift Auction Overlay — OBS / TikTok Live Studio</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
